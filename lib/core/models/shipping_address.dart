@@ -4,6 +4,8 @@ class ShippingAddress {
   final String addressLine;
   final String city;
   final String zipCode;
+  final String? landmark;
+  final String contactNumber;
 
   const ShippingAddress({
     required this.id,
@@ -11,5 +13,7 @@ class ShippingAddress {
     required this.addressLine,
     required this.city,
     required this.zipCode,
+    this.landmark,
+    required this.contactNumber,
   });
 }

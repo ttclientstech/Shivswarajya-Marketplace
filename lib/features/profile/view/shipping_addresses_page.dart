@@ -1,10 +1,168 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shivswarajya_marketplace/core/models/shipping_address.dart';
 import 'package:shivswarajya_marketplace/core/theme/app_theme.dart';
 import 'package:shivswarajya_marketplace/features/profile/bloc/address_bloc.dart';
 
 class ShippingAddressesPage extends StatelessWidget {
   const ShippingAddressesPage({super.key});
+
+  void _showAddAddressDialog(BuildContext context) {
+    final formKey = GlobalKey<FormState>();
+    final labelController = TextEditingController();
+    final addressController = TextEditingController();
+    final cityController = TextEditingController();
+    final zipController = TextEditingController();
+    final landmarkController = TextEditingController();
+    final contactController = TextEditingController();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+            left: 20,
+            right: 20,
+            top: 20,
+          ),
+          child: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Add New Address',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 20),
+                  TextFormField(
+                    controller: labelController,
+                    decoration: const InputDecoration(
+                      labelText: 'Label (e.g., Home, Work)',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) =>
+                        value?.isEmpty ?? true ? 'Please enter a label' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: contactController,
+                    decoration: const InputDecoration(
+                      labelText: 'Contact Number',
+                      border: OutlineInputBorder(),
+                      prefixText: '+91 ',
+                    ),
+                    keyboardType: TextInputType.phone,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter a contact number';
+                      }
+                      if (value.length < 10) {
+                        return 'Please enter a valid number';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: addressController,
+                    decoration: const InputDecoration(
+                      labelText: 'Address Line',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) => value?.isEmpty ?? true
+                        ? 'Please enter an address'
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: landmarkController,
+                    decoration: const InputDecoration(
+                      labelText: 'Landmark (Optional)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: cityController,
+                          decoration: const InputDecoration(
+                            labelText: 'City',
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (value) => value?.isEmpty ?? true
+                              ? 'Please enter a city'
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: zipController,
+                          decoration: const InputDecoration(
+                            labelText: 'Zip Code',
+                            border: OutlineInputBorder(),
+                          ),
+                          keyboardType: TextInputType.number,
+                          validator: (value) => value?.isEmpty ?? true
+                              ? 'Please enter a zip code'
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (formKey.currentState?.validate() ?? false) {
+                        final newAddress = ShippingAddress(
+                          id: DateTime.now().millisecondsSinceEpoch.toString(),
+                          label: labelController.text,
+                          addressLine: addressController.text,
+                          city: cityController.text,
+                          zipCode: zipController.text,
+                          landmark: landmarkController.text.isNotEmpty
+                              ? landmarkController.text
+                              : null,
+                          contactNumber: contactController.text,
+                        );
+                        context.read<AddressBloc>().add(AddAddress(newAddress));
+                        Navigator.pop(context);
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryColor,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Save Address',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,6 +172,11 @@ class ShippingAddressesPage extends StatelessWidget {
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showAddAddressDialog(context),
+        backgroundColor: AppTheme.primaryColor,
+        child: const Icon(Icons.add),
       ),
       body: BlocBuilder<AddressBloc, AddressState>(
         builder: (context, state) {
@@ -75,20 +238,89 @@ class ShippingAddressesPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${address.addressLine}, ${address.city} - ${address.zipCode}',
+                              '${address.addressLine}',
                               style: TextStyle(
                                 color: Colors.grey[700],
                                 fontSize: 14,
                               ),
                             ),
+                            if (address.landmark != null &&
+                                address.landmark!.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                'Landmark: ${address.landmark}',
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 2),
+                            Text(
+                              '${address.city} - ${address.zipCode}',
+                              style: TextStyle(
+                                color: Colors.grey[700],
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.phone,
+                                  size: 14,
+                                  color: Colors.grey[600],
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  address.contactNumber,
+                                  style: TextStyle(
+                                    color: Colors.grey[800],
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ],
                         ),
                       ),
-                      if (isSelected)
-                        const Icon(
-                          Icons.check_circle,
-                          color: AppTheme.primaryColor,
+                      IconButton(
+                        onPressed: () {
+                          // Show delete confirmation
+                          showDialog(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('Delete Address'),
+                              content: const Text(
+                                'Are you sure you want to delete this address?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: const Text('Cancel'),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    context.read<AddressBloc>().add(
+                                      DeleteAddress(address.id),
+                                    );
+                                    Navigator.pop(context);
+                                  },
+                                  child: const Text(
+                                    'Delete',
+                                    style: TextStyle(color: Colors.red),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.red,
                         ),
+                      ),
                     ],
                   ),
                 ),

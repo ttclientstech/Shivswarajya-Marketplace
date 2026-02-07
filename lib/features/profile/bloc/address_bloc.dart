@@ -16,6 +16,20 @@ class SelectAddress extends AddressEvent {
   List<Object> get props => [id];
 }
 
+class AddAddress extends AddressEvent {
+  final ShippingAddress address;
+  const AddAddress(this.address);
+  @override
+  List<Object> get props => [address];
+}
+
+class DeleteAddress extends AddressEvent {
+  final String id;
+  const DeleteAddress(this.id);
+  @override
+  List<Object> get props => [id];
+}
+
 // --- State ---
 class AddressState extends Equatable {
   final List<ShippingAddress> addresses;
@@ -47,6 +61,8 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
               addressLine: '123, Shivaji Nagar, Main Road',
               city: 'Pune',
               zipCode: '411005',
+              contactNumber: '9876543210',
+              landmark: 'Near Ganesh Temple',
             ),
             ShippingAddress(
               id: '2',
@@ -54,6 +70,8 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
               addressLine: 'Tech Park, Hinjewadi Phase 1',
               city: 'Pune',
               zipCode: '411057',
+              contactNumber: '9123456780',
+              landmark: 'Opposite Marriott Hotel',
             ),
             ShippingAddress(
               id: '3',
@@ -61,6 +79,7 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
               addressLine: 'Sector 45, Seawoods',
               city: 'Navi Mumbai',
               zipCode: '400706',
+              contactNumber: '9087654321',
             ),
           ],
           selectedAddressId: '1', // Default selection
@@ -69,6 +88,38 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     on<SelectAddress>((event, emit) {
       emit(
         AddressState(addresses: state.addresses, selectedAddressId: event.id),
+      );
+    });
+
+    on<AddAddress>((event, emit) {
+      final updatedAddresses = List<ShippingAddress>.from(state.addresses)
+        ..add(event.address);
+      emit(
+        AddressState(
+          addresses: updatedAddresses,
+          selectedAddressId: state.selectedAddressId,
+        ),
+      );
+    });
+
+    on<DeleteAddress>((event, emit) {
+      final updatedAddresses = state.addresses
+          .where((a) => a.id != event.id)
+          .toList();
+
+      // If the selected address was deleted, select the first available or null
+      String? newSelectedId = state.selectedAddressId;
+      if (state.selectedAddressId == event.id) {
+        newSelectedId = updatedAddresses.isNotEmpty
+            ? updatedAddresses.first.id
+            : null;
+      }
+
+      emit(
+        AddressState(
+          addresses: updatedAddresses,
+          selectedAddressId: newSelectedId,
+        ),
       );
     });
   }

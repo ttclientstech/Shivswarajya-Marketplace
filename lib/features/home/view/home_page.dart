@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shivswarajya_marketplace/core/theme/app_theme.dart';
 import 'package:shivswarajya_marketplace/features/home/bloc/home_bloc.dart';
 import 'package:shivswarajya_marketplace/features/profile/bloc/address_bloc.dart';
+import 'package:shivswarajya_marketplace/features/profile/view/shipping_addresses_page.dart';
+import 'package:shivswarajya_marketplace/features/categories/view/categories_page.dart';
 import 'package:shivswarajya_marketplace/features/home/view/product_search_delegate.dart';
 
 class HomePage extends StatelessWidget {
@@ -43,35 +45,45 @@ class HomeView extends StatelessWidget {
                       BlocBuilder<AddressBloc, AddressState>(
                         builder: (context, state) {
                           final address = state.selectedAddress;
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Deliver to',
-                                style: TextStyle(
-                                  color: Colors.grey[600],
-                                  fontSize: 12,
+                          return InkWell(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const ShippingAddressesPage(),
                                 ),
-                              ),
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.location_on_outlined,
-                                    color: AppTheme.primaryColor,
-                                    size: 16,
+                              );
+                            },
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Deliver to',
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontSize: 12,
                                   ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    address != null
-                                        ? '${address.label} • ${address.city}'
-                                        : 'Select Address',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
+                                ),
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.location_on_outlined,
+                                      color: AppTheme.primaryColor,
+                                      size: 16,
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      address != null
+                                          ? '${address.label} • ${address.city}'
+                                          : 'Select Address',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           );
                         },
                       ),
@@ -182,7 +194,14 @@ class HomeView extends StatelessWidget {
                         ),
                       ),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const CategoriesPage(),
+                            ),
+                          );
+                        },
                         child: const Text(
                           'See All',
                           style: TextStyle(color: AppTheme.primaryColor),
