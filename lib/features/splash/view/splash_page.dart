@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:shivswarajya_marketplace/features/auth/repository/auth_repository.dart';
 import 'package:shivswarajya_marketplace/features/auth/view/login_page.dart';
-import 'package:shivswarajya_marketplace/core/widgets/rajmudra_loader.dart';
+import 'package:shivswarajya_marketplace/features/dashboard/view/dashboard_page.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -13,14 +16,19 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    // Loader handles animation. We navigate when it's logically done or after a delay.
-    // However, RajmudraLoader with repeat=false calls onComplete.
   }
 
-  void _navigateToLogin() {
-    Navigator.of(
-      context,
-    ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginPage()));
+  void _navigate() {
+    final authRepo = context.read<AuthRepository>();
+    if (authRepo.token != null) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const DashboardPage()),
+      );
+    } else {
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginPage()));
+    }
   }
 
   @override
@@ -31,14 +39,23 @@ class _SplashPageState extends State<SplashPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            RajmudraLoader(
-              repeat: false,
-              onComplete: () {
-                Future.delayed(const Duration(seconds: 1), () {
-                  if (mounted) {
-                    _navigateToLogin();
+            Image.asset(
+              'assets/images/shivswarajya_logo.png',
+              width: 200,
+              height: 200,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(Icons.error, color: Colors.white, size: 50);
+              },
+            ),
+            const SizedBox(height: 32),
+            Builder(
+              builder: (context) {
+                Future.delayed(const Duration(seconds: 2), () {
+                  if (context.mounted) {
+                    _navigate();
                   }
                 });
+                return const SizedBox.shrink();
               },
             ),
             const SizedBox(height: 32),

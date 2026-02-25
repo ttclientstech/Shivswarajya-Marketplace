@@ -1,148 +1,161 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shivswarajya_marketplace/features/auth/repository/auth_repository.dart';
+import 'package:shivswarajya_marketplace/features/cart/data/cart_repository.dart';
+import 'package:equatable/equatable.dart';
 import 'package:shivswarajya_marketplace/core/models/product.dart';
 
-// --- Events ---
-abstract class CartEvent extends Equatable {
-  const CartEvent();
-  @override
-  List<Object> get props => [];
-}
+part 'cart_event.dart';
+part 'cart_state.dart';
 
-class AddToCart extends CartEvent {
-  final Product product;
-  const AddToCart(this.product);
-  @override
-  List<Object> get props => [product];
-}
-
-class RemoveFromCart extends CartEvent {
-  final Product product;
-  const RemoveFromCart(this.product);
-  @override
-  List<Object> get props => [product];
-}
-
-class IncrementQuantity extends CartEvent {
-  final Product product;
-  const IncrementQuantity(this.product);
-  @override
-  List<Object> get props => [product];
-}
-
-class DecrementQuantity extends CartEvent {
-  final Product product;
-  const DecrementQuantity(this.product);
-  @override
-  List<Object> get props => [product];
-}
-
-class ClearCart extends CartEvent {}
-
-// --- State ---
-class CartItem extends Equatable {
-  final Product product;
-  final int quantity;
-
-  const CartItem({required this.product, this.quantity = 1});
-
-  CartItem copyWith({int? quantity}) {
-    return CartItem(product: product, quantity: quantity ?? this.quantity);
-  }
-
-  @override
-  List<Object> get props => [product, quantity];
-}
-
-class CartState extends Equatable {
-  final List<CartItem> items;
-
-  const CartState({this.items = const []});
-
-  double get totalAmount {
-    return items.fold(
-      0,
-      (sum, item) => sum + (item.product.price * item.quantity),
-    );
-  }
-
-  @override
-  List<Object> get props => [items];
-}
-
-// --- Bloc ---
 class CartBloc extends Bloc<CartEvent, CartState> {
-  CartBloc() : super(const CartState()) {
+  final CartRepository _cartRepository;
+  final AuthRepository _authRepository;
+
+  CartBloc({CartRepository? cartRepository, AuthRepository? authRepository})
+    : _cartRepository = cartRepository ?? CartRepository(),
+      _authRepository = authRepository ?? AuthRepository(),
+      super(const CartState()) {
+    on<LoadCart>(_onLoadCart);
     on<AddToCart>(_onAddToCart);
     on<RemoveFromCart>(_onRemoveFromCart);
     on<IncrementQuantity>(_onIncrementQuantity);
     on<DecrementQuantity>(_onDecrementQuantity);
-    on<ClearCart>((event, emit) => emit(const CartState(items: [])));
+    on<ClearCart>((event, emit) => emit(const CartState()));
   }
 
-  void _onAddToCart(AddToCart event, Emitter<CartState> emit) {
-    final existingIndex = state.items.indexWhere(
-      (i) => i.product.id == event.product.id,
-    );
-    if (existingIndex >= 0) {
-      // Already in cart, increment quantity
-      final newItems = List<CartItem>.from(state.items);
-      newItems[existingIndex] = newItems[existingIndex].copyWith(
-        quantity: newItems[existingIndex].quantity + 1,
-      );
-      emit(CartState(items: newItems));
-    } else {
-      // Add new item
+  Future<void> _onLoadCart(LoadCart event, Emitter<CartState> emit) async {
+    final token = _authRepository.token;
+    if (token == null) {
+      // If no token, maybe empty cart or error?
+      // emit(state.copyWith(status: CartStatus.failure, errorMessage: 'User not logged in'));
+      // Just empty for now?
+      return;
+    }
+
+    emit(state.copyWith(status: CartStatus.loading));
+    try {
+      final items = await _cartRepository.getCart(token);
+      emit(state.copyWith(status: CartStatus.success, items: items));
+    } catch (e) {
       emit(
-        CartState(
-          items: [
-            ...state.items,
-            CartItem(product: event.product),
-          ],
+        state.copyWith(status: CartStatus.failure, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onAddToCart(AddToCart event, Emitter<CartState> emit) async {
+    final token = _authRepository.token;
+    if (token == null) {
+      emit(
+        state.copyWith(
+          status: CartStatus.failure,
+          errorMessage: 'User not logged in',
         ),
       );
+      return;
     }
-  }
 
-  void _onRemoveFromCart(RemoveFromCart event, Emitter<CartState> emit) {
-    emit(
-      CartState(
-        items: state.items
-            .where((i) => i.product.id != event.product.id)
-            .toList(),
-      ),
-    );
-  }
+    emit(state.copyWith(status: CartStatus.loading));
 
-  void _onIncrementQuantity(IncrementQuantity event, Emitter<CartState> emit) {
-    final index = state.items.indexWhere(
-      (i) => i.product.id == event.product.id,
-    );
-    if (index >= 0) {
-      final newItems = List<CartItem>.from(state.items);
-      newItems[index] = newItems[index].copyWith(
-        quantity: newItems[index].quantity + 1,
+    try {
+      await _cartRepository.addToCart(token, event.product.id, event.quantity);
+      add(LoadCart()); // Refresh cart
+    } catch (e) {
+      emit(
+        state.copyWith(status: CartStatus.failure, errorMessage: e.toString()),
       );
-      emit(CartState(items: newItems));
     }
   }
 
-  void _onDecrementQuantity(DecrementQuantity event, Emitter<CartState> emit) {
-    final index = state.items.indexWhere(
-      (i) => i.product.id == event.product.id,
+  Future<void> _onIncrementQuantity(
+    IncrementQuantity event,
+    Emitter<CartState> emit,
+  ) async {
+    final token = _authRepository.token;
+    if (token == null) return;
+
+    // Find the cart item for the product
+    final cartItem = state.items.firstWhere(
+      (item) => item.product.id == event.product.id,
+      orElse: () =>
+          CartItem(id: '', product: event.product, quantity: 0), // Dummy
     );
-    if (index >= 0) {
-      final currentItem = state.items[index];
-      if (currentItem.quantity > 1) {
-        final newItems = List<CartItem>.from(state.items);
-        newItems[index] = newItems[index].copyWith(
-          quantity: currentItem.quantity - 1,
-        );
-        emit(CartState(items: newItems));
-      } else {
-        // Remove if quantity becomes 0
-        add(RemoveFromCart(event.product));
-      }
+
+    // If item not found (quantity 0), maybe we should add it?
+    // But usually increment is called on existing items.
+    // If quantity is 0, we can add to cart instead?
+    if (cartItem.quantity == 0) {
+      add(AddToCart(event.product, quantity: 1));
+      return;
+    }
+
+    emit(state.copyWith(status: CartStatus.loading));
+    try {
+      await _cartRepository.updateCartItemQuantity(
+        token,
+        event.product.id,
+        cartItem.quantity + 1,
+      );
+      add(LoadCart());
+    } catch (e) {
+      emit(
+        state.copyWith(status: CartStatus.failure, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onDecrementQuantity(
+    DecrementQuantity event,
+    Emitter<CartState> emit,
+  ) async {
+    final token = _authRepository.token;
+    if (token == null) return;
+
+    final cartItem = state.items.firstWhere(
+      (item) => item.product.id == event.product.id,
+      orElse: () => CartItem(id: '', product: event.product, quantity: 0),
+    );
+
+    // If item not found or quantity is 0, nothing to decrement
+    if (cartItem.quantity == 0) return;
+
+    if (cartItem.quantity <= 1) {
+      // Logic for removal or minimum limit
+      // For now, let's keep it at 1 or handle removal if backend supports it via quantity 0
+      // Usually users want remove button for removal.
+      return;
+    }
+
+    emit(state.copyWith(status: CartStatus.loading));
+    try {
+      await _cartRepository.updateCartItemQuantity(
+        token,
+        event.product.id,
+        cartItem.quantity - 1,
+      );
+      add(LoadCart());
+    } catch (e) {
+      emit(
+        state.copyWith(status: CartStatus.failure, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onRemoveFromCart(
+    RemoveFromCart event,
+    Emitter<CartState> emit,
+  ) async {
+    final token = _authRepository.token;
+    if (token == null) return;
+
+    emit(state.copyWith(status: CartStatus.loading));
+    try {
+      await _cartRepository.removeFromCart(token, event.product.id);
+      add(LoadCart());
+    } catch (e) {
+      emit(
+        state.copyWith(status: CartStatus.failure, errorMessage: e.toString()),
+      );
     }
   }
 }

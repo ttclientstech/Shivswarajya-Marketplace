@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shivswarajya_marketplace/core/widgets/rajmudra_loader.dart';
 
 class NoInternetPage extends StatelessWidget {
   const NoInternetPage({super.key});
@@ -12,7 +11,14 @@ class NoInternetPage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const RajmudraLoader(repeat: true),
+            Image.asset(
+              'assets/images/shivswarajya_logo.png',
+              width: 150,
+              height: 150,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(Icons.error, color: Colors.grey, size: 50);
+              },
+            ),
             const SizedBox(height: 32),
             const Text(
               'No Internet Connection',

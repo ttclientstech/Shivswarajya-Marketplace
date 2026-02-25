@@ -6,6 +6,7 @@ import 'package:shivswarajya_marketplace/features/profile/bloc/address_bloc.dart
 import 'package:shivswarajya_marketplace/features/profile/view/shipping_addresses_page.dart';
 import 'package:shivswarajya_marketplace/features/categories/view/categories_page.dart';
 import 'package:shivswarajya_marketplace/features/home/view/product_search_delegate.dart';
+import 'package:shivswarajya_marketplace/features/cart/view/product_details_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -182,236 +183,136 @@ class HomeView extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
 
-                  // Categories Section
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Categories',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const CategoriesPage(),
-                            ),
-                          );
-                        },
-                        child: const Text(
-                          'See All',
-                          style: TextStyle(color: AppTheme.primaryColor),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  // Categories Row
-                  SizedBox(
-                    height: 90,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: state.categories.length,
-                      itemBuilder: (context, index) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 20),
-                          child: Column(
+                  // Hot Categories Section
+                  ...state.hotCategories.map((categoryData) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Container(
-                                width: 60,
-                                height: 60,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: Colors.grey[200]!),
-                                ),
-                                child: Icon(
-                                  // Simple mapping for demo
-                                  index == 0
-                                      ? Icons.checkroom
-                                      : index == 1
-                                      ? Icons.phone_android
-                                      : index == 2
-                                      ? Icons.home_outlined
-                                      : Icons.face,
-                                  color: index == 0
-                                      ? Colors.blue
-                                      : index == 1
-                                      ? Colors.black
-                                      : index == 2
-                                      ? Colors.brown
-                                      : Colors.red,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
                               Text(
-                                state.categories[index],
-                                style: const TextStyle(fontSize: 12),
+                                categoryData.categoryName,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Trending Now Section
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Trending Now',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.local_fire_department,
-                            color: Colors.orange[700],
-                            size: 16,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'HOT DEALS',
-                            style: TextStyle(
-                              color: Colors.orange[700],
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Product Cards Grid
-                  SizedBox(
-                    height: 200,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: 4,
-                      itemBuilder: (context, index) {
-                        final products = [
-                          {
-                            'image': 'assets/images/sneakers.png',
-                            'name': 'Sneakers',
-                            'price': '₹2,499',
-                          },
-                          {
-                            'image': 'assets/images/earbuds.png',
-                            'name': 'Earbuds',
-                            'price': '₹1,299',
-                          },
-                          {
-                            'image': 'assets/images/watch.png',
-                            'name': 'Smart Watch',
-                            'price': '₹3,999',
-                          },
-                          {
-                            'image': 'assets/images/backpack.png',
-                            'name': 'Backpack',
-                            'price': '₹999',
-                          },
-                        ];
-                        final product = products[index];
-
-                        return Container(
-                          width: 150,
-                          margin: const EdgeInsets.only(right: 16),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            color: Colors.white,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.1),
-                                blurRadius: 4,
-                                spreadRadius: 1,
-                              ),
-                            ],
-                          ),
-                          child: Stack(
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: ClipRRect(
-                                      borderRadius: const BorderRadius.vertical(
-                                        top: Radius.circular(16),
-                                      ),
-                                      child: Image.asset(
-                                        product['image']!,
-                                        fit: BoxFit.cover,
-                                        width: double.infinity,
-                                        errorBuilder:
-                                            (context, error, stackTrace) {
-                                              return Container(
-                                                color: Colors.grey[200],
-                                                child: const Center(
-                                                  child: Icon(Icons.error),
-                                                ),
-                                              );
-                                            },
-                                      ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const CategoriesPage(),
                                     ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          product['name']!,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        Text(
-                                          product['price']!,
-                                          style: const TextStyle(
-                                            color: AppTheme.primaryColor,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              // Like Button
-                              Positioned(
-                                top: 8,
-                                right: 8,
-                                child: Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.favorite_border,
-                                    size: 18,
+                                  );
+                                },
+                                child: const Text(
+                                  'See All',
+                                  style: TextStyle(
+                                    color: AppTheme.primaryColor,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                        );
-                      },
-                    ),
-                  ),
+                        ),
+                        SizedBox(
+                          height: 240, // Height for product cards
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: categoryData.products.length,
+                            itemBuilder: (context, index) {
+                              final product = categoryData.products[index];
+                              return GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          ProductDetailsPage(product: product),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  width: 160,
+                                  margin: const EdgeInsets.only(right: 16),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(16),
+                                    color: Colors.white,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.grey.withOpacity(0.1),
+                                        blurRadius: 4,
+                                        spreadRadius: 1,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: ClipRRect(
+                                          borderRadius:
+                                              const BorderRadius.vertical(
+                                                top: Radius.circular(16),
+                                              ),
+                                          child: Image.network(
+                                            product.image,
+                                            fit: BoxFit.cover,
+                                            width: double.infinity,
+                                            errorBuilder:
+                                                (context, error, stackTrace) {
+                                                  return Container(
+                                                    color: Colors.grey[200],
+                                                    child: const Center(
+                                                      child: Icon(Icons.error),
+                                                    ),
+                                                  );
+                                                },
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.all(12.0),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              product.name,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              '₹${product.price.toStringAsFixed(0)}',
+                                              style: const TextStyle(
+                                                color: AppTheme.primaryColor,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
                 ],
               ),
             );

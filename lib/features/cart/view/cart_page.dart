@@ -2,10 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shivswarajya_marketplace/core/theme/app_theme.dart';
 import 'package:shivswarajya_marketplace/features/cart/bloc/cart_bloc.dart';
-import 'package:shivswarajya_marketplace/features/cart/view/checkout_page.dart';
+import 'package:shivswarajya_marketplace/features/cart/view/address_selection_page.dart';
+import 'package:shivswarajya_marketplace/core/widgets/custom_image_view.dart';
 
-class CartPage extends StatelessWidget {
+class CartPage extends StatefulWidget {
   const CartPage({super.key});
+
+  @override
+  State<CartPage> createState() => _CartPageState();
+}
+
+class _CartPageState extends State<CartPage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<CartBloc>().add(LoadCart());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,11 +74,11 @@ class CartPage extends StatelessWidget {
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(12),
-                              child: Image.asset(
-                                item.product.image,
+                              child: CustomImageView(
+                                imagePath: item.product.image,
                                 fit: BoxFit.cover,
-                                errorBuilder: (c, e, s) =>
-                                    const Icon(Icons.broken_image),
+                                width: 80,
+                                height: 80,
                               ),
                             ),
                           ),
@@ -102,30 +114,47 @@ class CartPage extends StatelessWidget {
                               IconButton(
                                 onPressed: () {
                                   context.read<CartBloc>().add(
-                                    IncrementQuantity(item.product),
+                                    RemoveFromCart(item.product),
                                   );
                                 },
                                 icon: const Icon(
-                                  Icons.add_circle_outline,
-                                  size: 20,
+                                  Icons.delete_outline,
+                                  color: Colors.red,
+                                  size: 24,
                                 ),
                               ),
-                              Text(
-                                '${item.quantity}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: () {
-                                  context.read<CartBloc>().add(
-                                    DecrementQuantity(item.product),
-                                  );
-                                },
-                                icon: const Icon(
-                                  Icons.remove_circle_outline,
-                                  size: 20,
-                                ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  IconButton(
+                                    onPressed: () {
+                                      context.read<CartBloc>().add(
+                                        IncrementQuantity(item.product),
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.add_circle_outline,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${item.quantity}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () {
+                                      context.read<CartBloc>().add(
+                                        DecrementQuantity(item.product),
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.remove_circle_outline,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -136,59 +165,59 @@ class CartPage extends StatelessWidget {
                 ),
               ),
               // Checkout Section
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(24),
+              SafeArea(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(24),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.1),
+                        blurRadius: 20,
+                        offset: const Offset(0, -5),
+                      ),
+                    ],
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
-                      blurRadius: 20,
-                      offset: const Offset(0, -5),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Total',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        Text(
-                          '₹${state.totalAmount.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryColor,
+                          Text(
+                            '₹${state.totalAmount.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.primaryColor,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const CheckoutPage(),
-                          ),
-                        );
-                      },
-                      child: const Text('Checkout Next'),
-                    ),
-                  ],
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(context, rootNavigator: true).push(
+                            MaterialPageRoute(
+                              builder: (_) => const AddressSelectionPage(),
+                            ),
+                          );
+                        },
+                        child: const Text('Checkout Next'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 80), // Space for BottomNavBar
             ],
           );
         },

@@ -7,12 +7,28 @@ import 'package:shivswarajya_marketplace/features/profile/view/payment_methods_p
 import 'package:shivswarajya_marketplace/features/profile/view/shipping_addresses_page.dart';
 import 'package:shivswarajya_marketplace/features/profile/view/contact_us_page.dart';
 import 'package:shivswarajya_marketplace/features/profile/view/features_page.dart';
+import 'package:shivswarajya_marketplace/features/profile/view/about_page.dart';
 import 'package:shivswarajya_marketplace/features/profile/view/settings_page.dart';
 import 'package:shivswarajya_marketplace/features/profile/bloc/profile_bloc.dart';
 import 'package:shivswarajya_marketplace/core/utils/app_strings.dart';
+import 'package:shivswarajya_marketplace/features/auth/repository/auth_repository.dart';
+import 'package:shivswarajya_marketplace/features/cart/bloc/cart_bloc.dart'
+    as cart_bloc;
+import 'package:shivswarajya_marketplace/features/profile/view/privacy_security_page.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<ProfileBloc>().add(LoadProfile());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +57,7 @@ class ProfilePage extends StatelessWidget {
                 return Center(
                   child: Column(
                     children: [
+                      /*
                       CircleAvatar(
                         radius: 50,
                         backgroundColor: Colors.grey[200],
@@ -52,6 +69,7 @@ class ProfilePage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
+                      */
                       Text(
                         state.name,
                         style: const TextStyle(
@@ -59,9 +77,12 @@ class ProfilePage extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 4),
                       Text(
-                        state.email,
+                        (state.email != 'user@example.com' &&
+                                state.email.isNotEmpty)
+                            ? state.email
+                            : state.phone,
                         style: const TextStyle(
                           color: Colors.grey,
                           fontSize: 14,
@@ -119,11 +140,7 @@ class ProfilePage extends StatelessWidget {
                         );
                       },
                     ),
-                    _buildMenuItem(
-                      context,
-                      icon: Icons.notifications_none_outlined,
-                      text: AppStrings.get('notifications', lang),
-                    ),
+
                     _buildMenuItem(
                       context,
                       icon: Icons.settings_outlined,
@@ -141,13 +158,24 @@ class ProfilePage extends StatelessWidget {
                       context,
                       icon: Icons.security_outlined,
                       text: AppStrings.get('privacySecurity', lang),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const PrivacySecurityPage(),
+                          ),
+                        );
+                      },
                     ),
+
+                    // Removed Support Center
+                    /*
                     _buildMenuItem(
                       context,
                       icon: Icons.help_outline,
                       text: AppStrings.get('supportCenter', lang),
                     ),
-
+                    */
                     const SizedBox(height: 24),
                     // Info Section
                     _buildMenuItem(
@@ -155,7 +183,17 @@ class ProfilePage extends StatelessWidget {
                       icon: Icons.info_outline,
                       text: AppStrings.get('about', lang),
                       iconColor: AppTheme.primaryColor,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const AboutPage(),
+                          ),
+                        );
+                      },
                     ),
+                    // Removed Features
+                    /*
                     _buildMenuItem(
                       context,
                       icon: Icons.bolt_outlined,
@@ -170,6 +208,7 @@ class ProfilePage extends StatelessWidget {
                         );
                       },
                     ),
+                    */
                     _buildMenuItem(
                       context,
                       icon: Icons.mail_outline,
@@ -188,11 +227,24 @@ class ProfilePage extends StatelessWidget {
                     const SizedBox(height: 24),
                     // Logout
                     InkWell(
-                      onTap: () {
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (_) => const SplashPage()),
-                          (route) => false,
-                        );
+                      onTap: () async {
+                        // 1. Clear Token from Storage
+                        await context.read<AuthRepository>().clearToken();
+
+                        // 2. Clear Cart State
+                        if (context.mounted) {
+                          context.read<cart_bloc.CartBloc>().add(
+                            cart_bloc.ClearCart(),
+                          );
+
+                          // 3. Navigate to Splash Screen
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (_) => const SplashPage(),
+                            ),
+                            (route) => false,
+                          );
+                        }
                       },
                       child: Container(
                         width: double.infinity,

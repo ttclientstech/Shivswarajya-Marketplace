@@ -15,12 +15,14 @@ class LoginEmailChanged extends LoginEvent {
   List<Object> get props => [email];
 }
 
-class LoginPasswordChanged extends LoginEvent {
-  final String password;
-  const LoginPasswordChanged(this.password);
+class LoginOtpChanged extends LoginEvent {
+  final String otp;
+  const LoginOtpChanged(this.otp);
 
   @override
-  List<Object> get props => [password];
+  List<Object> get props => [otp];
 }
 
-class LoginSubmitted extends LoginEvent {}
+class LoginSendOtp extends LoginEvent {}
+
+class LoginVerifyOtp extends LoginEvent {}
