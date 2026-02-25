@@ -31,27 +31,12 @@ class SettingsPage extends StatelessWidget {
                   title: 'Change Name',
                   onTap: () => _showChangeNameDialog(context),
                 ),
-                _buildSettingsItem(
-                  context,
-                  icon: Icons.lock_outline,
-                  title: 'Change Password',
-                  onTap: () => _showChangePasswordDialog(context),
-                ),
 
                 const SizedBox(height: 24),
 
                 // Preferences Section
                 _buildSectionHeader('Preferences'),
-                _buildSettingsItem(
-                  context,
-                  icon: Icons.notifications_outlined,
-                  title: 'Notifications',
-                  trailing: Switch(
-                    value: true,
-                    onChanged: (val) {},
-                    activeColor: AppTheme.primaryColor,
-                  ),
-                ),
+
                 _buildSettingsItem(
                   context,
                   icon: Icons.language,
@@ -158,63 +143,6 @@ class SettingsPage extends StatelessWidget {
               }
             },
             child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showChangePasswordDialog(BuildContext context) {
-    final currentController = TextEditingController();
-    final newController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Change Password'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: currentController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Current Password',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: newController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'New Password',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (newController.text.isNotEmpty) {
-                context.read<ProfileBloc>().add(
-                  UpdatePassword(
-                    currentPassword: currentController.text,
-                    newPassword: newController.text,
-                  ),
-                );
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Password changed')),
-                );
-              }
-            },
-            child: const Text('Update'),
           ),
         ],
       ),

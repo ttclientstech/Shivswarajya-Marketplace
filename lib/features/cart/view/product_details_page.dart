@@ -3,27 +3,53 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shivswarajya_marketplace/core/models/product.dart';
 import 'package:shivswarajya_marketplace/core/theme/app_theme.dart';
 import 'package:shivswarajya_marketplace/features/cart/bloc/cart_bloc.dart';
+import 'package:shivswarajya_marketplace/core/widgets/custom_image_view.dart';
+import 'package:shivswarajya_marketplace/features/categories/data/product_repository.dart';
 
-class ProductDetailsPage extends StatelessWidget {
+class ProductDetailsPage extends StatefulWidget {
   final Product product;
 
   const ProductDetailsPage({super.key, required this.product});
 
   @override
+  State<ProductDetailsPage> createState() => _ProductDetailsPageState();
+}
+
+class _ProductDetailsPageState extends State<ProductDetailsPage> {
+  final ProductRepository _productRepository = ProductRepository();
+  Product? _fullProduct;
+  int _currentPage = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFullProductDetails();
+  }
+
+  Future<void> _loadFullProductDetails() async {
+    final fullProduct = await _productRepository.getProductById(
+      widget.product.id,
+    );
+    setState(() {
+      _fullProduct = fullProduct ?? widget.product;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final product = _fullProduct ?? widget.product;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Details'),
-        backgroundColor: Colors.transparent,
+        backgroundColor: Colors.white,
         elevation: 0,
         foregroundColor: Colors.black,
       ),
-      extendBodyBehindAppBar: true,
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image
+            // Image Carousel
             Container(
               height: 400,
               width: double.infinity,
@@ -33,11 +59,61 @@ class ProductDetailsPage extends StatelessWidget {
                   bottom: Radius.circular(30),
                 ),
               ),
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(30),
-                ),
-                child: Image.asset(product.image, fit: BoxFit.cover),
+              child: Stack(
+                alignment: Alignment.bottomCenter,
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(30),
+                    ),
+                    child: PageView.builder(
+                      itemCount: product.images.isNotEmpty
+                          ? product.images.length
+                          : 1,
+                      onPageChanged: (index) {
+                        setState(() {
+                          _currentPage = index;
+                        });
+                      },
+                      itemBuilder: (context, index) {
+                        String imagePath;
+                        if (product.images.isNotEmpty) {
+                          imagePath = product.images[index];
+                        } else {
+                          imagePath = product.image;
+                        }
+                        return CustomImageView(
+                          imagePath: imagePath,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                        );
+                      },
+                    ),
+                  ),
+                  // Indicators
+                  if (product.images.length > 1)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          product.images.length,
+                          (index) => Container(
+                            width: 8,
+                            height: 8,
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _currentPage == index
+                                  ? AppTheme.primaryColor
+                                  : Colors.white.withOpacity(0.5),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
 
@@ -78,15 +154,94 @@ class ProductDetailsPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
+
+                  // Vendor Details Section
+                  if (product.vendorName != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey[300]!),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primaryColor.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.store,
+                              color: AppTheme.primaryColor,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Sold by',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                Text(
+                                  product.vendorName!,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+
+                  // Description Section
                   const Text(
                     'Description',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    product.description,
-                    style: TextStyle(color: Colors.grey[600], height: 1.5),
+                    product.description.isNotEmpty
+                        ? product.description
+                        : 'No description available for this product.',
+                    style: TextStyle(
+                      color: Colors.grey[600],
+                      height: 1.5,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const Text(
+                        'Stock Available: ',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        '${product.stockQuantity}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: AppTheme.primaryColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

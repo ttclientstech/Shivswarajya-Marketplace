@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:shivswarajya_marketplace/features/auth/repository/auth_repository.dart';
 import 'package:shivswarajya_marketplace/features/auth/view/login_page.dart';
+import 'package:shivswarajya_marketplace/features/dashboard/view/dashboard_page.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -12,12 +16,15 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    _navigateToLogin();
   }
 
-  void _navigateToLogin() async {
-    await Future.delayed(const Duration(seconds: 3));
-    if (mounted) {
+  void _navigate() {
+    final authRepo = context.read<AuthRepository>();
+    if (authRepo.token != null) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const DashboardPage()),
+      );
+    } else {
       Navigator.of(
         context,
       ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginPage()));
@@ -32,28 +39,33 @@ class _SplashPageState extends State<SplashPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Placeholder for Logo
-            Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Icon(
-                Icons.shopping_bag_outlined,
-                size: 50,
-                color: Color(0xFFFF5722),
-              ),
+            Image.asset(
+              'assets/images/shivswarajya_logo.png',
+              width: 200,
+              height: 200,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(Icons.error, color: Colors.white, size: 50);
+              },
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
+            Builder(
+              builder: (context) {
+                Future.delayed(const Duration(seconds: 2), () {
+                  if (context.mounted) {
+                    _navigate();
+                  }
+                });
+                return const SizedBox.shrink();
+              },
+            ),
+            const SizedBox(height: 32),
             const Text(
               'SHIVSWARAJYA',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 24,
+                fontSize: 28,
                 fontWeight: FontWeight.bold,
-                letterSpacing: 1.2,
+                letterSpacing: 1.5,
               ),
             ),
             const SizedBox(height: 8),
@@ -61,8 +73,9 @@ class _SplashPageState extends State<SplashPage> {
               'MARATHI MARKETPLACE',
               style: TextStyle(
                 color: Colors.white70,
-                fontSize: 14,
+                fontSize: 16,
                 fontWeight: FontWeight.w500,
+                letterSpacing: 0.5,
               ),
             ),
           ],

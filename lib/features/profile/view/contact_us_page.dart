@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shivswarajya_marketplace/core/theme/app_theme.dart';
 
 class ContactUsPage extends StatelessWidget {
   const ContactUsPage({super.key});
@@ -32,81 +31,22 @@ class ContactUsPage extends StatelessWidget {
 
             // Contact Info Cards
             _buildInfoCard(
-              icon: Icons.phone_in_talk_outlined,
-              title: 'Call Us',
-              content: '+1 (555) 000-1234',
+              icon: Icons.person_outline,
+              title: 'Name',
+              content: 'Dyandeep Patil',
               iconColor: Colors.orange,
-              bgColor: const Color(0xFFFFF4E0), // Light orange bg
+              bgColor: const Color(0xFFFFF4E0),
             ),
             const SizedBox(height: 16),
             _buildInfoCard(
-              icon: Icons.mail_outline,
-              title: 'Email Us',
-              content: 'support@marketly.com',
-              iconColor: Colors.green,
-              bgColor: const Color(0xFFE8F5E9), // Light green bg
+              icon: Icons.phone_in_talk_outlined,
+              title: 'Contact No',
+              content: '98929 84744',
+              iconColor: Colors.blue,
+              bgColor: const Color(0xFFE3F2FD),
             ),
 
             const SizedBox(height: 32),
-
-            // Form Content
-            const Row(
-              children: [
-                Icon(Icons.chat_bubble_outline, color: Colors.orange),
-                SizedBox(width: 8),
-                Text(
-                  'Send a Message',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            _buildLabel('FULL NAME'),
-            const SizedBox(height: 8),
-            _buildTextField(hintText: 'John Doe'),
-
-            const SizedBox(height: 16),
-            _buildLabel('SUBJECT'),
-            const SizedBox(height: 8),
-            _buildTextField(hintText: 'How can we help?'),
-
-            const SizedBox(height: 16),
-            _buildLabel('MESSAGE'),
-            const SizedBox(height: 8),
-            _buildTextField(hintText: 'Type your message here...', maxLines: 5),
-
-            const SizedBox(height: 32),
-
-            // Send Button
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Message Sent!')),
-                  );
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFF5722), // Deep Orange
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                icon: const Icon(Icons.send_outlined, color: Colors.white),
-                label: const Text(
-                  'Send Message',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
           ],
         ),
       ),
@@ -153,39 +93,6 @@ class ContactUsPage extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildLabel(String text) {
-    return Text(
-      text,
-      style: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-        color: Colors.grey,
-        letterSpacing: 1.0,
-      ),
-    );
-  }
-
-  Widget _buildTextField({required String hintText, int maxLines = 1}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: TextField(
-        maxLines: maxLines,
-        decoration: InputDecoration(
-          hintText: hintText,
-          hintStyle: TextStyle(color: Colors.grey[500]),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 16,
-          ),
-        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:shivswarajya_marketplace/core/theme/app_theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shivswarajya_marketplace/features/categories/bloc/category_bloc.dart';
 import 'package:shivswarajya_marketplace/features/categories/view/product_list_page.dart';
 
 class CategoriesPage extends StatelessWidget {
@@ -7,21 +8,6 @@ class CategoriesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categories = [
-      {'icon': Icons.checkroom, 'label': 'Fashion', 'color': Colors.blue},
-      {
-        'icon': Icons.phone_android,
-        'label': 'Electronics',
-        'color': Colors.black,
-      },
-      {'icon': Icons.home_outlined, 'label': 'Home', 'color': Colors.brown},
-      {'icon': Icons.face, 'label': 'Beauty', 'color': Colors.red},
-      {'icon': Icons.sports_soccer, 'label': 'Sports', 'color': Colors.orange},
-      {'icon': Icons.auto_stories, 'label': 'Books', 'color': Colors.purple},
-      {'icon': Icons.toys_outlined, 'label': 'Toys', 'color': Colors.teal},
-      {'icon': Icons.local_car_wash, 'label': 'Auto', 'color': Colors.indigo},
-    ];
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Categories'),
@@ -30,67 +16,98 @@ class CategoriesPage extends StatelessWidget {
         elevation: 0,
         centerTitle: true,
       ),
-      body: GridView.builder(
-        padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-          childAspectRatio: 0.8,
-        ),
-        itemCount: categories.length,
-        itemBuilder: (context, index) {
-          final cat = categories[index];
-          return GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      ProductListPage(categoryName: cat['label'] as String),
-                ),
-              );
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey[200]!),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
+      body: BlocBuilder<CategoryBloc, CategoryState>(
+        builder: (context, state) {
+          if (state is CategoryLoading) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (state is CategoryError) {
+            return Center(child: Text('Error: ${state.message}'));
+          } else if (state is CategoryLoaded) {
+            final categories = state.categories;
+
+            if (categories.isEmpty) {
+              return const Center(child: Text('No categories found.'));
+            }
+
+            return GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                childAspectRatio: 0.8,
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
+              itemCount: categories.length,
+              itemBuilder: (context, index) {
+                final cat = categories[index];
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProductListPage(
+                          categoryId: cat.id,
+                          categoryName: cat.name,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Container(
                     decoration: BoxDecoration(
-                      color: (cat['color'] as Color).withOpacity(0.1),
-                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.grey[200]!),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
                     ),
-                    child: Icon(
-                      cat['icon'] as IconData,
-                      color: cat['color'] as Color,
-                      size: 28,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          height: 60,
+                          width: 60,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[100],
+                            shape: BoxShape.circle,
+                            image: cat.image.isNotEmpty
+                                ? DecorationImage(
+                                    image: NetworkImage(cat.image),
+                                    fit: BoxFit.cover,
+                                  )
+                                : null,
+                          ),
+                          child: cat.image.isEmpty
+                              ? const Icon(Icons.image_not_supported)
+                              : null,
+                        ),
+                        const SizedBox(height: 12),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          child: Text(
+                            cat.name,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    cat['label'] as String,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
+                );
+              },
+            );
+          }
+          return const SizedBox.shrink();
         },
       ),
     );
